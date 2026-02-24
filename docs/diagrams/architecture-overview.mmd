@@ -1,0 +1,89 @@
+graph TB
+    subgraph "Client Layer"
+        A["🌐 React Frontend<br/>(S3 + CloudFront)"]
+    end
+
+    subgraph "Authentication"
+        B["🔐 Amazon Cognito<br/>User Pool"]
+    end
+
+    subgraph "API Layer"
+        C["🚪 API Gateway<br/>REST API"]
+    end
+
+    subgraph "Microservices (AWS Lambda)"
+        D["📦 Product<br/>Microservice"]
+        E["🛒 Basket<br/>Microservice"]
+        F["📋 Ordering<br/>Microservice"]
+    end
+
+    subgraph "Data Layer (DynamoDB)"
+        G[("🗄️ Product<br/>Table")]
+        H[("🗄️ Basket<br/>Table")]
+        I[("🗄️ Order<br/>Table")]
+    end
+
+    subgraph "Event-Driven Layer"
+        J["📡 EventBridge<br/>Event Bus"]
+        K["📬 SQS<br/>Order Queue"]
+        L["☠️ SQS<br/>Dead Letter Queue"]
+    end
+
+    subgraph "Order Processing (Step Functions)"
+        M["✅ Validate<br/>Order"]
+        N["💳 Process<br/>Payment"]
+        O["📦 Update<br/>Inventory"]
+        P["📧 Send<br/>Notification"]
+    end
+
+    subgraph "Notifications"
+        Q["📢 SNS<br/>Topic"]
+    end
+
+    subgraph "Monitoring"
+        R["📊 CloudWatch<br/>Dashboard & Alarms"]
+    end
+
+    A -->|"HTTPS"| B
+    A -->|"REST API"| C
+    C -->|"Cognito Auth"| B
+    C -->|"/products"| D
+    C -->|"/baskets"| E
+    C -->|"/orders"| F
+    D --> G
+    E --> H
+    F --> I
+    E -->|"CheckoutBasket Event"| J
+    J -->|"EventBridge Rule"| K
+    K -->|"SQS Trigger"| M
+    K -.->|"Failed 3x"| L
+    M --> N
+    N --> O
+    O --> P
+    P --> Q
+    M --> I
+    N --> I
+    O --> I
+    D -.-> R
+    E -.-> R
+    F -.-> R
+
+    classDef frontend fill:#4F46E5,stroke:#3730A3,color:#fff
+    classDef auth fill:#059669,stroke:#047857,color:#fff
+    classDef api fill:#D97706,stroke:#B45309,color:#fff
+    classDef lambda fill:#7C3AED,stroke:#6D28D9,color:#fff
+    classDef db fill:#2563EB,stroke:#1D4ED8,color:#fff
+    classDef event fill:#DC2626,stroke:#B91C1C,color:#fff
+    classDef step fill:#0891B2,stroke:#0E7490,color:#fff
+    classDef notify fill:#EA580C,stroke:#C2410C,color:#fff
+    classDef monitor fill:#4B5563,stroke:#374151,color:#fff
+
+    class A frontend
+    class B auth
+    class C api
+    class D,E,F lambda
+    class G,H,I db
+    class J,K,L event
+    class M,N,O,P step
+    class Q notify
+    class R monitor

@@ -1,0 +1,30 @@
+{
+  "name": "serverless-ecommerce-aws",
+  "version": "1.0.0",
+  "description": "A production-ready, event-driven serverless e-commerce platform built on AWS",
+  "private": true,
+  "scripts": {
+    "install": "cd infrastructure && npm install && cd ../frontend && npm install",
+    "deploy:infra": "cd infrastructure && npm run deploy",
+    "deploy:frontend": "cd frontend && npm run build",
+    "dev": "cd frontend && npm run dev",
+    "destroy": "cd scripts && ./destroy.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/serverless-ecommerce-aws.git"
+  },
+  "keywords": [
+    "aws",
+    "serverless",
+    "ecommerce",
+    "lambda",
+    "dynamodb",
+    "cdk",
+    "eventbridge",
+    "step-functions",
+    "microservices"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

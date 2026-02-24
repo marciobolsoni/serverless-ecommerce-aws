@@ -1,0 +1,37 @@
+graph TD
+    subgraph "AWS CDK Stacks"
+        A["🗄️ DatabaseStack<br/><i>DynamoDB Tables</i><br/>Products | Baskets | Orders"]
+        B["🔐 AuthStack<br/><i>Cognito</i><br/>User Pool | Client | Groups"]
+        C["📡 EventBusStack<br/><i>EventBridge</i><br/>Event Bus | Archive"]
+        D["📬 QueueStack<br/><i>SQS</i><br/>Order Queue | DLQ | Rules"]
+        E["🚪 ApiStack<br/><i>API Gateway + Lambda</i><br/>REST API | 3 Microservices"]
+        F["🔄 OrderProcessingStack<br/><i>Step Functions</i><br/>Workflow | SNS | Consumer"]
+        G["🌐 FrontendStack<br/><i>S3 + CloudFront</i><br/>Static Hosting | CDN"]
+        H["📊 MonitoringStack<br/><i>CloudWatch</i><br/>Dashboard | Alarms"]
+    end
+
+    A --> E
+    B --> E
+    C --> E
+    C --> D
+    A --> F
+    D --> F
+    C --> F
+
+    classDef db fill:#2563EB,stroke:#1D4ED8,color:#fff
+    classDef auth fill:#059669,stroke:#047857,color:#fff
+    classDef event fill:#DC2626,stroke:#B91C1C,color:#fff
+    classDef queue fill:#EA580C,stroke:#C2410C,color:#fff
+    classDef api fill:#D97706,stroke:#B45309,color:#fff
+    classDef step fill:#0891B2,stroke:#0E7490,color:#fff
+    classDef front fill:#4F46E5,stroke:#3730A3,color:#fff
+    classDef monitor fill:#4B5563,stroke:#374151,color:#fff
+
+    class A db
+    class B auth
+    class C event
+    class D queue
+    class E api
+    class F step
+    class G front
+    class H monitor

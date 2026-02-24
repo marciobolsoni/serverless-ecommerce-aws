@@ -1,0 +1,70 @@
+sequenceDiagram
+    participant U as 👤 User
+    participant FE as 🌐 React Frontend
+    participant AG as 🚪 API Gateway
+    participant BL as 🛒 Basket Lambda
+    participant BT as 🗄️ Basket Table
+    participant EB as 📡 EventBridge
+    participant SQ as 📬 SQS Queue
+    participant SC as ⚡ SQS Consumer
+    participant SF as 🔄 Step Functions
+    participant VL as ✅ Validate Order
+    participant PL as 💳 Process Payment
+    participant IL as 📦 Update Inventory
+    participant NL as 📧 Send Notification
+    participant OT as 🗄️ Order Table
+    participant SN as 📢 SNS Topic
+
+    Note over U,SN: 🛒 CHECKOUT FLOW — Event-Driven Order Processing
+
+    U->>FE: Click "Place Order"
+    FE->>AG: POST /baskets/{userId}/checkout
+    AG->>BL: Invoke Lambda
+
+    Note over BL: Basket Microservice
+    BL->>BT: Get basket items
+    BT-->>BL: Return basket data
+    BL->>EB: PutEvents (CheckoutBasket)
+    BL->>BT: Delete basket (clear)
+    BL-->>AG: 200 OK {orderId}
+    AG-->>FE: Order confirmed
+    FE-->>U: Show confirmation
+
+    Note over EB,SQ: Event-Driven Async Processing
+    EB->>SQ: Route event via Rule
+    SQ->>SC: Trigger Lambda (batch=1)
+
+    Note over SC,SF: Start Order Workflow
+    SC->>SF: StartExecution(orderData)
+
+    Note over SF,SN: Step Functions Workflow
+    SF->>VL: Step 1: Validate Order
+    VL->>OT: Create order (VALIDATED)
+    VL-->>SF: {status: VALIDATED}
+
+    alt Order Valid
+        SF->>PL: Step 2: Process Payment
+        PL->>OT: Update (PAYMENT_CONFIRMED)
+        PL-->>SF: {status: PAYMENT_CONFIRMED}
+
+        alt Payment Success
+            SF->>IL: Step 3: Update Inventory
+            IL->>OT: Update (INVENTORY_UPDATED)
+            IL-->>SF: {status: INVENTORY_UPDATED}
+
+            SF->>NL: Step 4: Send Notification
+            NL->>OT: Update (COMPLETED)
+            NL->>SN: Publish confirmation
+            NL-->>SF: {status: COMPLETED}
+
+            Note over SF: ✅ Order Succeeded
+        else Payment Failed
+            SF->>NL: Send failure notification
+            NL->>SN: Publish failure
+            Note over SF: ❌ Order Failed
+        end
+    else Order Invalid
+        SF->>NL: Send validation failure
+        NL->>SN: Publish failure
+        Note over SF: ❌ Order Failed
+    end

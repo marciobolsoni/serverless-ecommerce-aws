@@ -1,0 +1,34 @@
+graph LR
+    subgraph "Synchronous Layer (REST API)"
+        A["👤 User"] -->|"HTTP Request"| B["🚪 API Gateway"]
+        B -->|"GET /products"| C["📦 Product Lambda"]
+        B -->|"POST /baskets"| D["🛒 Basket Lambda"]
+        B -->|"GET /orders"| E["📋 Order Lambda"]
+        C --> F[("Product DB")]
+        D --> G[("Basket DB")]
+        E --> H[("Order DB")]
+    end
+
+    subgraph "Asynchronous Layer (Event-Driven)"
+        D -->|"1. Publish Event"| I["📡 EventBridge<br/>Event Bus"]
+        I -->|"2. Route via Rule<br/>(Topic-Queue Chaining)"| J["📬 SQS Queue"]
+        J -->|"3. Trigger"| K["⚡ SQS Consumer<br/>Lambda"]
+        K -->|"4. Start Execution"| L["🔄 Step Functions<br/>State Machine"]
+    end
+
+    subgraph "Order Processing Workflow"
+        L --> M["✅ Validate"]
+        M --> N["💳 Payment"]
+        N --> O["📦 Inventory"]
+        O --> P["📧 Notify"]
+        P --> Q["📢 SNS"]
+    end
+
+    subgraph "Error Handling"
+        J -.->|"Failed 3x"| R["☠️ Dead Letter<br/>Queue"]
+    end
+
+    style I fill:#DC2626,stroke:#B91C1C,color:#fff
+    style J fill:#EA580C,stroke:#C2410C,color:#fff
+    style L fill:#0891B2,stroke:#0E7490,color:#fff
+    style R fill:#7C2D12,stroke:#431407,color:#fff

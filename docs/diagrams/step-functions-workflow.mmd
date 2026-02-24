@@ -1,0 +1,51 @@
+stateDiagram-v2
+    [*] --> ValidateOrder: SQS Consumer triggers
+
+    ValidateOrder --> IsOrderValid: Validation complete
+    ValidateOrder --> OrderFailed: Error caught
+
+    state IsOrderValid <<choice>>
+    IsOrderValid --> ProcessPayment: status = VALIDATED
+    IsOrderValid --> SendValidationFailure: status = VALIDATION_FAILED
+
+    ProcessPayment --> IsPaymentSuccessful: Payment processed
+    ProcessPayment --> OrderFailed: Error caught
+
+    state IsPaymentSuccessful <<choice>>
+    IsPaymentSuccessful --> UpdateInventory: status = PAYMENT_CONFIRMED
+    IsPaymentSuccessful --> SendPaymentFailure: status = PAYMENT_FAILED
+
+    UpdateInventory --> SendNotification: Inventory updated
+    UpdateInventory --> OrderFailed: Error caught
+
+    SendNotification --> OrderSucceeded: Notification sent
+
+    SendValidationFailure --> OrderFailed
+    SendPaymentFailure --> OrderFailed
+
+    OrderSucceeded --> [*]
+    OrderFailed --> [*]
+
+    note right of ValidateOrder
+        Lambda: validate-order
+        Validates items, prices, address
+        Creates order in DynamoDB
+    end note
+
+    note right of ProcessPayment
+        Lambda: process-payment
+        Simulates payment gateway
+        Updates order status
+    end note
+
+    note right of UpdateInventory
+        Lambda: update-inventory
+        Reserves stock for items
+        Updates order status
+    end note
+
+    note right of SendNotification
+        Lambda: send-notification
+        Publishes to SNS topic
+        Sets final order status
+    end note
