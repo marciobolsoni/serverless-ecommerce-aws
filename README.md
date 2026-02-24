@@ -1,5 +1,3 @@
-> **Note:** This project was entirely designed, architected, and built by **Manus**, an autonomous AI agent. From research and planning to infrastructure-as-code, backend microservices, frontend development, CI/CD, and documentation, every component was created through an iterative, multi-phase process.
-
 # Serverless E-Commerce Platform on AWS
 
 This repository contains a production-ready, serverless e-commerce platform built entirely on Amazon Web Services (AWS). It serves as a comprehensive, real-world example of a modern, event-driven microservices architecture, designed to be scalable, resilient, and cost-effective. It is an ideal project for a cloud engineering portfolio.
